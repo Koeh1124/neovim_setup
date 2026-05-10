@@ -1,62 +1,95 @@
--- NOTE: to make any of this work you need a language server.
--- If you don't know what that is, watch this 5 min video:
--- https://www.youtube.com/watch?v=LaS32vctfOY
-
 -- Reserve a space in the gutter
 vim.opt.signcolumn = 'yes'
 
--- Add cmp_nvim_lsp capabilities settings to lspconfig
--- This should be executed before you configure any language server
-local lspconfig_defaults = require('lspconfig').util.default_config
-lspconfig_defaults.capabilities = vim.tbl_deep_extend(
-  'force',
-  lspconfig_defaults.capabilities,
-  require('cmp_nvim_lsp').default_capabilities()
-)
+-- 1. Setup LSP Capabilities
+local capabilities = require('cmp_nvim_lsp').default_capabilities()
 
--- This is where you enable features that only work
--- if there is a language server active in the file
+-- 2. Configure and Enable Language Servers (Neovim 0.11+ style)
+vim.lsp.config('clangd', {
+  capabilities = capabilities,
+})
+
+vim.lsp.enable('clangd')
+
+vim.lsp.config('ast-grep', {
+  capabilities = capabilities,
+})
+
+vim.lsp.enable('ast-grep')
+
+vim.lsp.config('jdtls', {
+  capabilities = capabilities,
+})
+
+vim.lsp.enable('jdtls')
+
+-- 3. LSP Actions (Keybindings)
 vim.api.nvim_create_autocmd('LspAttach', {
   desc = 'LSP actions',
   callback = function(event)
     local opts = {buffer = event.buf}
-
-    vim.keymap.set('n', 'K', '<cmd>lua vim.lsp.buf.hover()<cr>', opts)
-    vim.keymap.set('n', 'gd', '<cmd>lua vim.lsp.buf.definition()<cr>', opts)
-    vim.keymap.set('n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<cr>', opts)
-    vim.keymap.set('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<cr>', opts)
-    vim.keymap.set('n', 'go', '<cmd>lua vim.lsp.buf.type_definition()<cr>', opts)
-    vim.keymap.set('n', 'gr', '<cmd>lua vim.lsp.buf.references()<cr>', opts)
-    vim.keymap.set('n', 'gs', '<cmd>lua vim.lsp.buf.signature_help()<cr>', opts)
-    vim.keymap.set('n', '<F2>', '<cmd>lua vim.lsp.buf.rename()<cr>', opts)
-    vim.keymap.set({'n', 'x'}, '<F3>', '<cmd>lua vim.lsp.buf.format({async = true})<cr>', opts)
-    vim.keymap.set('n', '<F4>', '<cmd>lua vim.lsp.buf.code_action()<cr>', opts)
+    vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
+    vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
+    vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, opts)
+    vim.keymap.set('n', 'gi', vim.lsp.buf.implementation, opts)
+    vim.keymap.set('n', 'go', vim.lsp.buf.type_definition, opts)
+    vim.keymap.set('n', 'gr', vim.lsp.buf.references, opts)
+    vim.keymap.set('n', 'gs', vim.lsp.buf.signature_help, opts)
+    vim.keymap.set('n', '<F2>', vim.lsp.buf.rename, opts)
+    vim.keymap.set({'n', 'x'}, '<F3>', function() vim.lsp.buf.format({async = true}) end, opts)
+    vim.keymap.set('n', '<F4>', vim.lsp.buf.code_action, opts)
   end,
 })
 
--- You'll find a list of language servers here:
--- https://github.com/neovim/nvim-lspconfig/blob/master/doc/configs.md
--- These are example language servers. 
-
+-- 4. Setup External Tools
 require('mason').setup()
-require('lspconfig').clangd.setup({})
 
+-- 5. Configure Autopairs & Completion
 local cmp = require('cmp')
+local cmp_autopairs = require('nvim-autopairs.completion.cmp')
+local cmp_select = {behavior = cmp.SelectBehavior.Replace}
+
+require('nvim-autopairs').setup({
+  check_ts = true,
+  map_cr = true,
+})
 
 cmp.setup({
-  sources = {
-    {name = 'nvim_lsp'},
-  },
   snippet = {
     expand = function(args)
-      -- You need Neovim v0.10 to use vim.snippet
-      vim.snippet.expand(args.body)
+      require('luasnip').lsp_expand(args.body)
     end,
   },
+  sources = cmp.config.sources({
+    { name = 'nvim_lsp' },
+  }),
   mapping = cmp.mapping.preset.insert({
-	['<C-g>'] = cmp.mapping.select_prev_item(cmp_select),
-	['<C-h>'] = cmp.mapping.select_next_item(cmp_select),
-        ['<C-j>'] = cmp.mapping.confirm({ select = true }),
-	['<C-Space>'] = cmp.mapping.complete(),
+    -- Accept suggestion
+    ['<C-j>'] = cmp.mapping.confirm({ select = true }),
+    
+    -- Navigate Down (Next)
+    ['<C-h>'] = cmp.mapping.select_next_item(cmp_select),
+    
+    -- Navigate Up (Previous)
+    ['<C-l>'] = cmp.mapping.select_prev_item(cmp_select),
+
+    -- Keeping your Tab logic if you still want it as a fallback
+    ['<Tab>'] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_next_item(cmp_select)
+      else
+        fallback()
+      end
+    end, {'i', 's'}),
+    ['<S-Tab>'] = cmp.mapping(function(fallback)
+      if cmp.visible() then
+        cmp.select_prev_item(cmp_select)
+      else
+        fallback()
+      end
+    end, {'i', 's'}),
   }),
 })
+
+-- Integration with autopairs
+cmp.event:on('confirm_done', cmp_autopairs.on_confirm_done())

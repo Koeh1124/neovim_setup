@@ -49,8 +49,8 @@ local function save_profiles(threshold)
 end
 
 time([[Luarocks path setup]], true)
-local package_path_str = "/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1713484068/share/lua/5.1/?.lua;/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1713484068/share/lua/5.1/?/init.lua;/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1713484068/lib/luarocks/rocks-5.1/?.lua;/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1713484068/lib/luarocks/rocks-5.1/?/init.lua"
-local install_cpath_pattern = "/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1713484068/lib/lua/5.1/?.so"
+local package_path_str = "/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1741730670/share/lua/5.1/?.lua;/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1741730670/share/lua/5.1/?/init.lua;/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1741730670/lib/luarocks/rocks-5.1/?.lua;/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1741730670/lib/luarocks/rocks-5.1/?/init.lua"
+local install_cpath_pattern = "/u/riker/u97/koehle10/.cache/nvim/packer_hererocks/2.1.1741730670/lib/lua/5.1/?.so"
 if not string.find(package.path, package_path_str, 1, true) then
   package.path = package.path .. ';' .. package_path_str
 end
@@ -109,6 +109,11 @@ _G.packer_plugins = {
     path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/friendly-snippets",
     url = "https://github.com/rafamadriz/friendly-snippets"
   },
+  ["gemini-autocomplete.nvim"] = {
+    loaded = true,
+    path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/gemini-autocomplete.nvim",
+    url = "https://github.com/flyingshutter/gemini-autocomplete.nvim"
+  },
   harpoon = {
     loaded = true,
     path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/harpoon",
@@ -135,6 +140,12 @@ _G.packer_plugins = {
     path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/night-fox",
     url = "https://github.com/EdenEast/nightfox.nvim"
   },
+  ["nvim-autopairs"] = {
+    config = { "\27LJ\2\n@\0\0\3\0\3\0\a6\0\0\0'\2\1\0B\0\2\0029\0\2\0004\2\0\0B\0\2\1K\0\1\0\nsetup\19nvim-autopairs\frequire\0" },
+    loaded = true,
+    path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/nvim-autopairs",
+    url = "https://github.com/windwp/nvim-autopairs"
+  },
   ["nvim-cmp"] = {
     loaded = true,
     path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/nvim-cmp",
@@ -149,6 +160,11 @@ _G.packer_plugins = {
     loaded = true,
     path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/nvim-treesitter",
     url = "https://github.com/nvim-treesitter/nvim-treesitter"
+  },
+  ["nvim-web-devicons"] = {
+    loaded = true,
+    path = "/u/riker/u97/koehle10/.local/share/nvim/site/pack/packer/start/nvim-web-devicons",
+    url = "https://github.com/nvim-tree/nvim-web-devicons"
   },
   ["packer.nvim"] = {
     loaded = true,
@@ -183,6 +199,10 @@ _G.packer_plugins = {
 }
 
 time([[Defining packer_plugins]], false)
+-- Config for: nvim-autopairs
+time([[Config for nvim-autopairs]], true)
+try_loadstring("\27LJ\2\n@\0\0\3\0\3\0\a6\0\0\0'\2\1\0B\0\2\0029\0\2\0004\2\0\0B\0\2\1K\0\1\0\nsetup\19nvim-autopairs\frequire\0", "config", "nvim-autopairs")
+time([[Config for nvim-autopairs]], false)
 -- Config for: night-fox
 time([[Config for night-fox]], true)
 try_loadstring("\27LJ\2\n“\1\0\0\4\0\t\0\r6\0\0\0'\2\1\0B\0\2\0029\0\2\0005\2\4\0005\3\3\0=\3\5\2B\0\2\0016\0\6\0009\0\a\0'\2\b\0B\0\2\1K\0\1\0\25colorscheme nightfox\bcmd\bvim\foptions\1\0\1\foptions\0\1\0\1\16transparent\2\nsetup\rnightfox\frequire\0", "config", "night-fox")
