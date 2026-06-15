@@ -1,3 +1,3 @@
 require("keenan.remap")
-require("keenan.packer")
+require("keenan.lazy")
 require("keenan.config")

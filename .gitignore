@@ -1,0 +1,17 @@
+# Claude Code session/local settings (machine-specific, not shared)
+.claude/
+
+# Swap, backup, and undo files
+*.swp
+*.swo
+*.swn
+*~
+*.bak
+.netrwhist
+
+# OS cruft
+.DS_Store
+
+# Local-only overrides
+*.local.lua
+.luarc.json
